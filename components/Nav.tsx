@@ -12,6 +12,7 @@ const links = [
   { href: "/sessions", label: "This week" },
   { href: "/races", label: "Race buddies" },
   { href: "/routes", label: "Routes" },
+  { href: "/places", label: "Shops & pools" },
   { href: "/people", label: "People" },
 ];
 

@@ -16,6 +16,7 @@ export function Footer() {
           <Link href="/groups" className="text-muted hover:text-ink">Groups</Link>
           <Link href="/sessions" className="text-muted hover:text-ink">Sessions this week</Link>
           <Link href="/races" className="text-muted hover:text-ink">Race buddies</Link>
+          <Link href="/places" className="text-muted hover:text-ink">Shops &amp; pools</Link>
           <Link href="/groups/new" className="text-muted hover:text-ink">Start a group</Link>
         </div>
         <div className="flex flex-col gap-1.5">

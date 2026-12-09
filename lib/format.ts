@@ -40,3 +40,10 @@ export function hashColor(s: string) {
   for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360;
   return `hsl(${h} 55% 45%)`;
 }
+
+import type { PlaceCategory } from "./types";
+export const placeLabel: Record<PlaceCategory, string> = { bike: "Bike shops & service", running: "Running stores", sports: "Sports stores", pool: "Swimming pools", cafe: "Cycling cafés" };
+export const placeEmoji: Record<PlaceCategory, string> = { bike: "🔧", running: "👟", sports: "🛒", pool: "🏊", cafe: "☕" };
+export const placeColor: Record<PlaceCategory, string> = { bike: "#455a64", running: "#6d4c41", sports: "#37474f", pool: "#0277bd", cafe: "#8d6e63" };
+export const directionsUrl = (name: string, address: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}, Chennai`)}`;

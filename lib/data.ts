@@ -155,3 +155,7 @@ export async function getSessions(days = 7, groupList?: Group[]): Promise<Sessio
   }
   return out.sort((a, b) => (a.date + a.slot.time).localeCompare(b.date + b.slot.time));
 }
+
+// Shops and pools are a curated list kept in code (lib/seed/places.ts).
+import { places as seedPlaces } from "./seed/places";
+export const getPlaces = async () => seedPlaces;

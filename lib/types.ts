@@ -123,3 +123,17 @@ export type Session = {
   date: string; // ISO date (local)
   going: number;
 };
+
+export type PlaceCategory = "bike" | "running" | "sports" | "pool" | "cafe";
+export type Place = {
+  slug: string;
+  name: string;
+  category: PlaceCategory;
+  area: string;
+  address: string;
+  lat: number;
+  lng: number; // approximate pin
+  notes: string;
+  source: { label: string; url: string };
+  stale?: boolean; // source is old; re-check
+};

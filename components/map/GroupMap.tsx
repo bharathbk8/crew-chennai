@@ -1,14 +1,15 @@
 "use client";
 import { useMemo, useState } from "react";
-import type { Group, Sport } from "@/lib/types";
+import type { Group, Sport, Place } from "@/lib/types";
 import { Map, type Pin } from "./Map";
-import { sportEmoji, sportLabel, sportColor } from "@/lib/format";
+import { sportEmoji, sportLabel, sportColor, placeColor, placeEmoji, placeLabel, directionsUrl } from "@/lib/format";
 import { areaBySlug } from "@/lib/seed/areas";
 
 const sports: Sport[] = ["run", "cycle", "swim", "tri"];
 
 // One pin per meeting point, coloured by the group's main sport.
-export function GroupMap({ groups, height = 520, showFilters = true }: { groups: Group[]; height?: number; showFilters?: boolean }) {
+export function GroupMap({ groups, places = [], height = 520, showFilters = true }: { groups: Group[]; places?: Place[]; height?: number; showFilters?: boolean }) {
+  const [showPlaces, setShowPlaces] = useState(true);
   const [active, setActive] = useState<Sport[]>(sports);
   const [womenOnly, setWomenOnly] = useState(false);
   const [beginner, setBeginner] = useState(false);
@@ -28,8 +29,23 @@ export function GroupMap({ groups, height = 520, showFilters = true }: { groups:
             sub: `📍 ${m.name}, ${areaBySlug[m.area]?.name ?? ""} · ${g.members} members`,
             href: `/groups/${g.slug}`,
           })),
+        )
+        .concat(
+          showPlaces
+            ? places.map((p) => ({
+                id: `place-${p.slug}`,
+                lat: p.lat,
+                lng: p.lng,
+                color: placeColor[p.category],
+                title: `${placeEmoji[p.category]} ${p.name}`,
+                sub: `${placeLabel[p.category]} · ${p.address}`,
+                href: directionsUrl(p.name, p.address),
+                external: true,
+                kind: "place" as const,
+              }))
+            : [],
         ),
-    [groups, active, womenOnly, beginner],
+    [groups, places, active, womenOnly, beginner, showPlaces],
   );
   return (
     <div>
@@ -50,7 +66,10 @@ export function GroupMap({ groups, height = 520, showFilters = true }: { groups:
           })}
           <label className="chip border border-black/10 px-3 py-1 text-sm"><input type="checkbox" checked={beginner} onChange={(e) => setBeginner(e.target.checked)} /> Beginner-friendly</label>
           <label className="chip border border-black/10 px-3 py-1 text-sm"><input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} /> Women only</label>
-          <span className="ml-auto text-xs text-muted">{pins.length} meeting points</span>
+          {places.length > 0 && (
+            <label className="chip border border-black/10 px-3 py-1 text-sm"><input type="checkbox" checked={showPlaces} onChange={(e) => setShowPlaces(e.target.checked)} /> 🔧 Shops &amp; pools</label>
+          )}
+          <span className="ml-auto text-xs text-muted">{pins.length} pins</span>
         </div>
       )}
       <Map pins={pins} height={height} />
