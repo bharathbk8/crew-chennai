@@ -1,5 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Group, Sport } from "@/lib/types";
 import { areas } from "@/lib/seed/areas";
 import { GroupCard } from "@/components/GroupCard";
@@ -8,8 +10,8 @@ import { sportEmoji, sportLabel } from "@/lib/format";
 const sports: Sport[] = ["run", "cycle", "swim", "tri"];
 type SortKey = "members" | "newest" | "name";
 
-export function GroupDirectory({ groups, initial }: { groups: Group[]; initial: { sport?: string; area?: string; beginner?: string; women?: string } }) {
-  const params = { get: (k: keyof typeof initial) => initial[k] ?? null };
+export function GroupDirectory({ groups }: { groups: Group[] }) {
+  const params = useSearchParams();
   const [q, setQ] = useState("");
   const [sport, setSport] = useState<Sport | "all">((params.get("sport") as Sport) ?? "all");
   const [area, setArea] = useState(params.get("area") ?? "all");
@@ -83,7 +85,7 @@ export function GroupDirectory({ groups, initial }: { groups: Group[]; initial: 
           </div>
         ) : (
           <div className="card p-10 text-center text-muted">
-            No groups match. <button className="text-brand underline" onClick={reset}>Clear filters</button> or <a className="text-brand underline" href="/groups/new">start one</a>.
+            No groups match. <button className="text-brand underline" onClick={reset}>Clear filters</button> or <Link className="text-brand underline" href="/groups/new">start one</Link>.
           </div>
         )}
       </div>
