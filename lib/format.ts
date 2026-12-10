@@ -47,3 +47,11 @@ export const placeEmoji: Record<PlaceCategory, string> = { bike: "🔧", running
 export const placeColor: Record<PlaceCategory, string> = { bike: "#455a64", running: "#6d4c41", sports: "#37474f", pool: "#0277bd", cafe: "#8d6e63" };
 export const directionsUrl = (name: string, address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}, Chennai`)}`;
+
+// Straight-line distance in km between two points.
+export function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371, toRad = (x: number) => (x * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}

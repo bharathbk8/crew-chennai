@@ -4,6 +4,9 @@ import { groups } from "../lib/seed/groups";
 import { profiles } from "../lib/seed/profiles";
 import { races, raceEntries } from "../lib/seed/races";
 import { routes } from "../lib/seed/routes";
+import { coaches } from "../lib/seed/coaches";
+import { buddyPosts } from "../lib/seed/buddies";
+import { generateCheckins } from "../lib/seed/checkins";
 
 class J { constructor(public v: unknown) {} }
 const j = (v: unknown) => (v === undefined || v === null ? null : new J(v));
@@ -32,9 +35,9 @@ out.push(
 );
 
 out.push(
-  "insert into public.groups (slug, name, tagline, description, sports, area, meeting_points, schedule, beginner_friendly, women_only, founded, member_count, coordinators, pace_groups, what_to_bring, rules, free, fee_note, verified, color, highlights, status, created_by) values",
+  "insert into public.groups (slug, name, tagline, description, sports, area, meeting_points, schedule, beginner_friendly, women_only, founded, member_count, coordinators, pace_groups, what_to_bring, rules, free, fee_note, verified, color, highlights, status, created_by, first_time) values",
   groups
-    .map((g) => row([g.slug, g.name, g.tagline, g.description, g.sports, g.area, j(g.meetingPoints), j(g.schedule), g.beginnerFriendly, g.womenOnly, g.founded, g.members, g.coordinators, g.paceGroups ?? null, g.whatToBring, g.rules, g.free, g.feeNote ?? null, g.verified, g.color, g.highlights, "approved", null]))
+    .map((g) => row([g.slug, g.name, g.tagline, g.description, g.sports, g.area, j(g.meetingPoints), j(g.schedule), g.beginnerFriendly, g.womenOnly, g.founded, g.members, g.coordinators, g.paceGroups ?? null, g.whatToBring, g.rules, g.free, g.feeNote ?? null, g.verified, g.color, g.highlights, "approved", null, g.firstTime ?? null]))
     .join(",\n") + "\non conflict (slug) do nothing;",
 );
 
@@ -51,8 +54,8 @@ out.push("alter table public.group_members enable trigger group_member_count;");
 out.push("alter table public.group_members enable trigger group_member_status;");
 
 out.push(
-  "insert into public.races (slug, name, sport, date, city, location, distances, travel_note, registration_note, description, lat, lng, color) values",
-  races.map((r) => row([r.slug, r.name, r.sport, r.date, r.city, r.location, r.distances, r.travelFromChennai, r.registrationNote, r.description, r.lat, r.lng, r.color])).join(",\n") +
+  "insert into public.races (slug, name, sport, date, city, location, distances, travel_note, registration_note, description, lat, lng, color, official_url, verified_on, registration_open) values",
+  races.map((r) => row([r.slug, r.name, r.sport, r.date, r.city, r.location, r.distances, r.travelFromChennai, r.registrationNote, r.description, r.lat, r.lng, r.color, r.officialUrl ?? null, r.verifiedOn ?? null, r.registrationOpen ?? null])).join(",\n") +
     "\non conflict (slug) do nothing;",
 );
 
@@ -67,6 +70,34 @@ out.push(
   routes.map((r) => row([r.slug, r.name, r.sport, r.area, r.distanceKm, r.elevationM, r.surface, r.bestTime, r.safety, r.description, j(r.start), r.water])).join(",\n") +
     "\non conflict (slug) do nothing;",
 );
+
+const pgArr = (a: string[]) => `{${a.map((x) => `"${x.replace(/"/g, '\\"')}"`).join(",")}}`;
+out.push(
+  "insert into public.coaches (profile_id, role, headline, specialties, areas, mode, price_band, free_intro, languages, credentials, years_experience, approved) select p.id, v.role, v.headline, v.sp::text[], v.ar::text[], v.mo::text[], v.pb, v.fi, v.la::text[], v.cr::text[], v.ye, true from (values",
+  coaches.map((c) => row([c.handle, c.role, c.headline, pgArr(c.specialties), pgArr(c.areas), pgArr(c.mode), c.priceBand, c.freeIntro, pgArr(c.languages), pgArr(c.credentials), c.yearsExperience])).join(",\n"),
+  ") as v(h, role, headline, sp, ar, mo, pb, fi, la, cr, ye) join public.profiles p on p.handle = v.h on conflict do nothing;",
+);
+out.push(
+  "insert into public.buddy_posts (profile_id, sport, area, days, time, pace, distance, note, wants_woman) select p.id, v.sport, v.area, v.days::int[], v.time, v.pace, v.distance, v.note, v.ww from (values",
+  buddyPosts.map((b) => row([b.handle, b.sport, b.area, `{${b.days.join(",")}}`, b.time, b.pace, b.distance, b.note, b.wantsWoman ?? false])).join(",\n"),
+  ") as v(h, sport, area, days, time, pace, distance, note, ww) join public.profiles p on p.handle = v.h;",
+);
+// Check-ins are generated relative to the day you run this script, and the table only
+// accepts the last 7 days from users, so sample history is inserted with the check disabled.
+out.push("alter table public.checkins drop constraint if exists checkins_session_date_check;");
+const groupSlots = new Map(groups.map((g) => [g.slug, g]));
+const ck = generateCheckins().map((c) => {
+  const g = groupSlots.get(c.group)!;
+  const day = new Date(c.date + "T00:00:00").getDay();
+  const idx = g.schedule.findIndex((s) => s.day === day);
+  return row([c.group, idx, c.date, c.handle]);
+});
+out.push(
+  "insert into public.checkins (group_slug, slot_index, session_date, profile_id) select v.g, v.i, v.d::date, p.id from (values",
+  ck.join(",\n"),
+  ") as v(g, i, d, h) join public.profiles p on p.handle = v.h on conflict do nothing;",
+);
+out.push("alter table public.checkins add constraint checkins_session_date_check check (session_date <= current_date and session_date >= current_date - 7) not valid;");
 
 out.push("commit;");
 console.log(out.join("\n"));

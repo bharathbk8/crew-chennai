@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const pagesBase = process.env.PAGES_BASE_PATH;
 
 const nextConfig: NextConfig = pagesBase !== undefined
-  ? { output: "export", basePath: pagesBase, trailingSlash: true, images: { unoptimized: true } }
-  : {};
+  ? { output: "export", basePath: pagesBase, trailingSlash: true, images: { unoptimized: true }, env: { NEXT_PUBLIC_BASE_PATH: pagesBase } }
+  : { env: { NEXT_PUBLIC_BASE_PATH: "" } };
 
 export default nextConfig;

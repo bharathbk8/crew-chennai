@@ -1,6 +1,7 @@
 import type { Profile, Sport, Level } from "../types";
 import { groups } from "./groups";
 import { areas } from "./areas";
+import { coaches } from "./coaches";
 
 // SAMPLE DATA. Fictional people. Coordinators are written by hand; the wider
 // membership is generated deterministically so the app feels populated.
@@ -429,5 +430,20 @@ function generate(): Profile[] {
   return out;
 }
 
-export const profiles: Profile[] = [...core, ...generate()];
+const roleSports: Record<string, Sport[]> = { running: ["run"], swim: ["swim"], triathlon: ["tri", "swim", "cycle", "run"], cycling: ["cycle"], physio: ["run", "cycle"], nutrition: ["run"], strength: ["run"] };
+const coachProfiles: Profile[] = coaches.map((c, i) => ({
+  handle: c.handle,
+  name: c.name,
+  area: c.areas[0],
+  sports: roleSports[c.role],
+  level: "advanced",
+  bio: c.bio,
+  memberSince: `2025-0${(i % 9) + 1}-15`,
+  groups: [],
+  pbs: [],
+  lookingFor: [c.freeIntro ? "Offering a free intro chat" : "Taking new athletes"],
+  verified: true,
+}));
+
+export const profiles: Profile[] = [...core, ...generate(), ...coachProfiles];
 export const profileByHandle = Object.fromEntries(profiles.map((p) => [p.handle, p]));

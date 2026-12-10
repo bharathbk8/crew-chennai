@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getGroups, getProfile, getProfiles, getRaceEntries, getRaces } from "@/lib/data";
+import { getCheckins, getGroups, getProfile, getProfiles, getRaceEntries, getRaces, getCoaches } from "@/lib/data";
+import { streakWeeks, lastNWeeks, weekKey } from "@/lib/checkins";
 import { Avatar, SportChip, LevelChip, Tag } from "@/components/ui";
 import { GroupCard } from "@/components/GroupCard";
 import { SayHiButton } from "@/components/actions/SayHiButton";
@@ -21,7 +22,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
   const { handle } = await params;
   const p = await getProfile(handle);
   if (!p) notFound();
-  const [groups, entries, races] = await Promise.all([getGroups(), getRaceEntries(), getRaces()]);
+  const [groups, entries, races, allCheckins, coaches] = await Promise.all([getGroups(), getRaceEntries(), getRaces(), getCheckins(), getCoaches()]);
+  const mine = allCheckins.filter((c) => c.handle === p.handle);
+  const streak = streakWeeks(mine);
+  const weeks = lastNWeeks(8);
+  const recent = mine.filter((c) => c.date >= weeks[0]);
+  const coach = coaches.find((c) => c.handle === p.handle);
+  const organiserOf = groups.filter((g) => g.coordinators.includes(p.handle));
   const myGroups = groups.filter((g) => p.groups.includes(g.slug) && !g.womenOnly);
   const myRaces = entries.filter((e) => e.handle === p.handle).map((e) => ({ e, r: races.find((r) => r.slug === e.race)! })).filter((x) => x.r);
   const first = p.name.split(" ")[0];
@@ -39,6 +46,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
             {p.sports.map((s) => <SportChip key={s} sport={s} />)}
             <LevelChip level={p.level} />
           </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {organiserOf.length > 0 && p.verified && <Tag tone="green">✓ Verified organiser · {organiserOf.map((g) => g.name).join(", ")}</Tag>}
+            {coach && <Link href="/coaches"><Tag tone="blue">🎓 Listed {coach.role === "physio" ? "physio" : coach.role === "nutrition" ? "nutritionist" : "coach"}</Tag></Link>}
+          </div>
           <p className="mt-3 max-w-2xl">{p.bio}</p>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -49,7 +60,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
 
       <div className="grid gap-6 md:grid-cols-3">
         <div className="card p-5">
-          <h2 className="mb-3 font-bold">Personal bests</h2>
+          <h2 className="mb-3 font-bold">Race results</h2>
           {p.pbs.length ? (
             <ul className="flex flex-col gap-2">
               {p.pbs.map((b) => (
@@ -59,12 +70,18 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
           ) : <p className="text-sm text-muted">None yet. Everyone starts somewhere!</p>}
         </div>
         <div className="card p-5">
-          <h2 className="mb-3 font-bold">Typical week</h2>
-          <ul className="flex flex-col gap-2 text-sm">
-            {p.weeklyKm?.run && <li className="flex justify-between"><span className="text-muted">🏃 Running</span><b>{p.weeklyKm.run} km</b></li>}
-            {p.weeklyKm?.ride && <li className="flex justify-between"><span className="text-muted">🚴 Riding</span><b>{p.weeklyKm.ride} km</b></li>}
-            {p.weeklyKm?.swim && <li className="flex justify-between"><span className="text-muted">🏊 Swimming</span><b>{p.weeklyKm.swim} km</b></li>}
-          </ul>
+          <h2 className="mb-1 font-bold">Shows up</h2>
+          <p className="mb-3 text-xs text-muted">Group sessions checked in to</p>
+          <div className="flex items-end gap-4">
+            <div><div className="text-3xl font-extrabold">{streak}</div><div className="text-xs text-muted">week streak 🔥</div></div>
+            <div><div className="text-3xl font-extrabold">{recent.length}</div><div className="text-xs text-muted">sessions, 8 weeks</div></div>
+          </div>
+          <div className="mt-3 flex gap-1" title="Last 8 weeks">
+            {weeks.map((w) => {
+              const n = mine.filter((c) => weekKey(c.date) === w).length;
+              return <div key={w} className="h-3 flex-1 rounded" style={{ background: n ? `rgba(226,86,43,${Math.min(1, 0.35 + n * 0.25)})` : "#0001" }} />;
+            })}
+          </div>
         </div>
         <div className="card p-5">
           <h2 className="mb-3 font-bold">Looking for</h2>

@@ -15,12 +15,21 @@ Find groups on a neighbourhood map, turn up to open sessions this week, and find
 | `/groups/[slug]` | Group page: about, weekly schedule, next two weeks' sessions, pace groups, meeting-point map, coordinators, members, join, report |
 | `/groups/new` | Propose a new group (goes to moderators first by default) |
 | `/sessions` | Every open session in the next 7 days, by day, with filters and "I'm going" |
-| `/races`, `/races/[slug]` | Race calendar and buddy board: who's going, what they need/offer (training partner, travel, room share, bike transport, pacer, carpool) |
-| `/routes` | Popular routes with distance, elevation, water, safety notes |
+| `/races`, `/races/[slug]` | Race calendar (list + month view, add to calendar, official links) and buddy board: who's going, what they need/offer (training partner, travel, room share, bike transport, pacer, carpool) |
+| `/routes`, `/routes/[slug]` | Routes library (runs, rides, swim spots) with safety notes, best time, nearby groups and shops |
+| `/places` | Real bike shops, running/sports stores, pools and cycling cafés, with sources |
+| `/beginners` | Beginner hub: Couch to 5K, first 100 km, first sprint tri, sea-swim checklist, FAQs |
+| `/coaches` | Coach, physio, nutrition and strength directory (free listings) |
+| `/buddies` | Night-run buddies: company for pre-dawn and after-dark sessions |
 | `/people`, `/people/[handle]` | Profiles with PBs, weekly volume, races, groups, "Say hi", report |
 | `/me` | Edit your profile, read your messages |
 | `/login` | Google sign-in, optional phone OTP |
 | `/safety`, `/start`, `/about` | Safety guide, beginner paths, principles |
+
+## What we are (and aren't)
+
+Not another activity tracker. No GPS, km, pace charts or feeds. Check-ins and streaks count **showing up to group sessions**.
+The app answers: who meets where, when, at what pace; who's going to which race; and who can I train with safely.
 
 ## Two modes
 

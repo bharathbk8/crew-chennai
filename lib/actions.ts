@@ -10,13 +10,14 @@ import type { RaceNeed } from "./types";
 type Result = { ok: true; demo?: boolean } | { ok: false; error: string; needsLogin?: boolean };
 
 const LS = "crew-demo-v1";
-type DemoState = { joined: string[]; rsvps: string[]; races: string[]; messages: { to: string; text: string; at: string }[]; reports: number };
+type DemoState = { joined: string[]; rsvps: string[]; races: string[]; checkins: string[]; buddyPosts: number; messages: { to: string; text: string; at: string }[]; reports: number };
+const empty: DemoState = { joined: [], rsvps: [], races: [], checkins: [], buddyPosts: 0, messages: [], reports: 0 };
 export function demoState(): DemoState {
-  if (typeof window === "undefined") return { joined: [], rsvps: [], races: [], messages: [], reports: 0 };
+  if (typeof window === "undefined") return empty;
   try {
-    return { joined: [], rsvps: [], races: [], messages: [], reports: 0, ...JSON.parse(localStorage.getItem(LS) ?? "{}") };
+    return { ...empty, ...JSON.parse(localStorage.getItem(LS) ?? "{}") };
   } catch {
-    return { joined: [], rsvps: [], races: [], messages: [], reports: 0 };
+    return empty;
   }
 }
 function saveDemo(s: DemoState) {
@@ -117,5 +118,34 @@ export async function proposeGroup(g: Record<string, unknown>): Promise<Result> 
   const uid = await userId();
   if (!uid) return needLogin;
   const res = await sb.from("groups").insert({ ...g, status: "pending" });
+  return res.error ? { ok: false, error: res.error.message } : { ok: true };
+}
+
+// "I went": check in to a session that already happened (last 7 days).
+export async function toggleCheckin(sessionId: string, went: boolean): Promise<Result> {
+  const sb = supabase();
+  if (!sb) {
+    const s = demoState();
+    saveDemo({ ...s, checkins: went ? [...new Set([...s.checkins, sessionId])] : s.checkins.filter((x) => x !== sessionId) });
+    return { ok: true, demo: true };
+  }
+  const uid = await userId();
+  if (!uid) return needLogin;
+  const [group_slug, slot_index, session_date] = sessionId.split("~");
+  const row = { group_slug, slot_index: Number(slot_index), session_date };
+  const res = went ? await sb.from("checkins").insert(row) : await sb.from("checkins").delete().match(row);
+  return res.error ? { ok: false, error: res.error.message } : { ok: true };
+}
+
+export async function postBuddy(post: { sport: string; area: string; days: number[]; time: string; pace: string; distance: string; note: string; wants_woman: boolean }): Promise<Result> {
+  const sb = supabase();
+  if (!sb) {
+    const s = demoState();
+    saveDemo({ ...s, buddyPosts: s.buddyPosts + 1 });
+    return { ok: true, demo: true };
+  }
+  const uid = await userId();
+  if (!uid) return needLogin;
+  const res = await sb.from("buddy_posts").insert(post);
   return res.error ? { ok: false, error: res.error.message } : { ok: true };
 }

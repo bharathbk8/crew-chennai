@@ -10,10 +10,16 @@ const links = [
   { href: "/map", label: "Map" },
   { href: "/groups", label: "Groups" },
   { href: "/sessions", label: "This week" },
-  { href: "/races", label: "Race buddies" },
+  { href: "/races", label: "Races" },
   { href: "/routes", label: "Routes" },
-  { href: "/places", label: "Shops & pools" },
-  { href: "/people", label: "People" },
+  { href: "/beginners", label: "Beginners" },
+];
+const more = [
+  { href: "/buddies", label: "🌙 Night-run buddies" },
+  { href: "/coaches", label: "🎓 Coaches & physios" },
+  { href: "/places", label: "🔧 Shops & pools" },
+  { href: "/people", label: "👋 People" },
+  { href: "/safety", label: "🛡️ Safety" },
 ];
 
 export function Nav() {
@@ -37,6 +43,14 @@ export function Nav() {
               {l.label}
             </Link>
           ))}
+          <details className="relative">
+            <summary className={`cursor-pointer list-none rounded-full px-3 py-1.5 text-sm font-medium hover:bg-sand-100 ${more.some((m) => path.startsWith(m.href)) ? "bg-ink text-white hover:bg-ink" : ""}`}>More ▾</summary>
+            <div className="card absolute left-0 top-10 z-50 flex w-56 flex-col p-2 shadow-lg">
+              {more.map((m) => (
+                <Link key={m.href} href={m.href} className="rounded-lg px-3 py-2 text-sm hover:bg-sand-100" onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement).open = false}>{m.label}</Link>
+              ))}
+            </div>
+          </details>
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
           {user ? (
@@ -52,7 +66,7 @@ export function Nav() {
       </div>
       {open && (
         <nav className="flex flex-col border-t border-black/5 px-4 py-2 md:hidden">
-          {links.map((l) => (
+          {[...links, ...more].map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-2 font-medium">{l.label}</Link>
           ))}
           <Link href={user || demo ? "/me" : "/login"} onClick={() => setOpen(false)} className="py-2 font-semibold text-brand">{user || demo ? "My account" : "Sign in"}</Link>

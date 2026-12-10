@@ -1,24 +1,27 @@
 import type { Race, RaceEntry, RaceNeed, Sport } from "../types";
 import { profiles } from "./profiles";
 
-// SAMPLE DATA. Race names and dates are placeholders in the style of the real
-// calendar. Replace with confirmed events before launch.
+// Races with officialUrl + verifiedOn are real, checked events. All others are
+// SAMPLE placeholders in the style of the real calendar: replace before launch.
 
 export const races: Race[] = [
   {
-    slug: "marina-coastal-marathon-2027",
-    name: "Marina Coastal Marathon",
+    slug: "freshworks-chennai-marathon-2027",
+    name: "Freshworks Chennai Marathon",
     sport: "run",
-    date: "2027-01-10",
+    date: "2027-01-03",
     city: "Chennai",
-    location: "Start at Napier Bridge, finish at Marina",
-    distances: ["42.2 km", "21.1 km", "10 km", "5 km"],
+    location: "Chennai city course (see official site for start points)",
+    distances: ["42.2 km", "32 km", "21.1 km", "10 km"],
     travelFromChennai: "Home race. Early-morning road closures, plan your drop-off.",
-    registrationNote: "Registration usually closes mid-December.",
-    description: "The big one on Chennai's calendar. Flat, humid and fast early on; the second half along ECR gets warm after 7 AM.",
-    lat: 13.0675,
-    lng: 80.2873,
+    registrationNote: "15th edition. Registration for 2027 is closed.",
+    description: "The city's biggest race, organised with Chennai Runners. Humid and flat; the later miles warm up fast after sunrise.",
+    lat: 13.0878,
+    lng: 80.2785,
     color: "#ef6c35",
+    officialUrl: "https://thechennaimarathon.com",
+    verifiedOn: "2026-12-10",
+    registrationOpen: false,
   },
   {
     slug: "ecr-sunrise-half-2027",
@@ -191,7 +194,7 @@ export const raceBySlug = Object.fromEntries(races.map((r) => [r.slug, r]));
 
 const handWritten: RaceEntry[] = [
   {
-    race: "marina-coastal-marathon-2027",
+    race: "freshworks-chennai-marathon-2027",
     handle: "priya-raghavan",
     distance: "42.2 km",
     goal: "Pacing 3:59",

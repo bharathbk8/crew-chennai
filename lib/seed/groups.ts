@@ -51,6 +51,7 @@ export const groups: Group[] = [
     verified: true,
     color: "#ef6c35",
     highlights: ["Sweeper on every run", "Marathon training block Oct–Jan", "Monthly breakfast at Elliot's after the Sunday run"],
+    firstTime: ["Look for the orange flag on the memorial steps. That's us.", "We do a short welcome circle at 5:25 AM where newcomers say their name and usual pace."],
   },
   {
     slug: "adyar-river-runners",
@@ -142,6 +143,7 @@ export const groups: Group[] = [
     verified: true,
     color: "#ff9f5a",
     highlights: ["9-week Couch to 5K", "Buddy for every newcomer", "Graduation run with medals"],
+    firstTime: ["If a C25K batch is mid-way, join the walk-run group on Mondays; you can start the next batch from week 1.", "Most people come in normal sports shoes for the first few weeks. No need to buy anything."],
   },
   {
     slug: "chetpet-eco-park-joggers",
@@ -256,6 +258,7 @@ export const groups: Group[] = [
     verified: true,
     color: "#c2185b",
     highlights: ["Verified women-only", "Two chapters", "Buddy system on every run"],
+    firstTime: ["Send a hello through the app and a coordinator will call you for a quick verification chat.", "Your first run is always with an assigned buddy who matches your pace."],
   },
   {
     slug: "she-rides-chennai",
@@ -310,6 +313,7 @@ export const groups: Group[] = [
     verified: true,
     color: "#1f77b4",
     highlights: ["Three speed groups", "Ride leader and sweep in each", "Tea stop at Kovalam"],
+    firstTime: ["Your first ride must be the Saturday Muttukadu loop, so a ride leader can see you ride in a group.", "We stop at Kovalam for tea at about 6:45 AM. Carry ₹100."],
   },
   {
     slug: "coromandel-randonneurs",
@@ -464,6 +468,7 @@ export const groups: Group[] = [
     verified: true,
     color: "#00897b",
     highlights: ["Kayak support", "5 AM sea-condition call", "Pool test for safety"],
+    firstTime: ["First timers must book the 400 m pool test with Nisha beforehand. No test, no sea swim.", "Check the group's 5 AM sea-condition call before leaving home."],
   },
   {
     slug: "kovalam-sea-swimmers",
@@ -571,6 +576,7 @@ export const groups: Group[] = [
     verified: true,
     color: "#9c27b0",
     highlights: ["12-week plan", "Mentors", "Graduation race in March"],
+    firstTime: ["New batches start every January and July. You can attend sessions as a guest before the batch starts.", "You don't need a road bike. Plenty of people finish their first sprint on a hybrid."],
   },
   {
     slug: "mylapore-tank-walk-runners",

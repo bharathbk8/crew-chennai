@@ -53,6 +53,7 @@ export type Group = {
   verified: boolean;
   color: string;
   highlights: string[];
+  firstTime?: string[]; // "First time? What to expect"
 };
 
 export type Profile = {
@@ -88,6 +89,9 @@ export type Race = {
   lat: number;
   lng: number;
   color: string;
+  officialUrl?: string; // set only for verified real events
+  verifiedOn?: string;
+  registrationOpen?: boolean;
 };
 
 export type RaceEntry = {
@@ -136,4 +140,36 @@ export type Place = {
   notes: string;
   source: { label: string; url: string };
   stale?: boolean; // source is old; re-check
+};
+
+export type Checkin = { handle: string; group: string; date: string };
+
+export type CoachRole = "running" | "swim" | "triathlon" | "cycling" | "physio" | "nutrition" | "strength";
+export type Coach = {
+  handle: string; // also a profile, so people can Say hi
+  name: string;
+  role: CoachRole;
+  headline: string;
+  specialties: string[];
+  areas: string[]; // area slugs
+  mode: ("in person" | "online")[];
+  priceBand: "free" | "₹" | "₹₹" | "₹₹₹";
+  freeIntro: boolean;
+  languages: string[];
+  credentials: string[];
+  bio: string;
+  yearsExperience: number;
+};
+
+export type BuddyPost = {
+  id: string;
+  handle: string;
+  sport: Sport;
+  area: string;
+  days: Day[];
+  time: string; // "04:45"
+  pace: string;
+  distance: string;
+  note: string;
+  wantsWoman?: boolean;
 };

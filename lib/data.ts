@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "./config";
-import type { Group, Profile, Race, RaceEntry, Route, Session } from "./types";
+import type { Checkin, Group, Profile, Race, RaceEntry, Route, Session } from "./types";
+import { generateCheckins } from "./seed/checkins";
 import { groups as seedGroups } from "./seed/groups";
 import { profiles as seedProfiles } from "./seed/profiles";
 import { races as seedRaces, raceEntries as seedEntries } from "./seed/races";
@@ -126,10 +127,15 @@ function seededGoing(key: string, base: number) {
   return Math.max(3, Math.round(base * (0.04 + (h % 100) / 1000)));
 }
 
-// Expands each group's weekly schedule into dated sessions for the next N days.
-export async function getSessions(days = 7, groupList?: Group[]): Promise<Session[]> {
+export const getCheckins = () =>
+  q("checkins_public", (r: any): Checkin => ({ handle: r.handle, group: r.group_slug, date: r.session_date }), generateCheckins());
+
+// Expands each group's weekly schedule into dated sessions for the next N days
+// (or, with a negative `fromOffset`, past days, e.g. -7 for last week).
+export async function getSessions(days = 7, groupList?: Group[], fromOffset = 0): Promise<Session[]> {
   const gs = groupList ?? (await getGroups());
-  const today = nowInChennai();
+  const now = nowInChennai();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate() + fromOffset, now.getHours(), now.getMinutes());
   const out: Session[] = [];
   // Live mode: real RSVP counts. Preview mode: stable sample counts.
   const counts = new Map<string, number>();
@@ -144,7 +150,7 @@ export async function getSessions(days = 7, groupList?: Group[]): Promise<Sessio
     for (const g of gs) {
       g.schedule.forEach((slot, idx) => {
         if (slot.day !== d.getDay()) return;
-        if (i === 0) {
+        if (i === 0 && fromOffset === 0) {
           const [h, m] = slot.time.split(":").map(Number);
           if (h * 60 + m < today.getHours() * 60 + today.getMinutes()) return; // already started
         }
@@ -159,3 +165,18 @@ export async function getSessions(days = 7, groupList?: Group[]): Promise<Sessio
 // Shops and pools are a curated list kept in code (lib/seed/places.ts).
 import { places as seedPlaces } from "./seed/places";
 export const getPlaces = async () => seedPlaces;
+
+import { coaches as seedCoaches } from "./seed/coaches";
+import { buddyPosts as seedBuddies } from "./seed/buddies";
+import type { BuddyPost, Coach } from "./types";
+export const getCoaches = () =>
+  q("coaches_public", (r: any): Coach => ({
+    handle: r.handle, name: r.name, role: r.role, headline: r.headline, specialties: r.specialties ?? [], areas: r.areas ?? [],
+    mode: r.mode ?? [], priceBand: r.price_band, freeIntro: r.free_intro, languages: r.languages ?? [], credentials: r.credentials ?? [],
+    bio: r.bio ?? "", yearsExperience: r.years_experience ?? 0,
+  }), seedCoaches);
+export const getBuddyPosts = () =>
+  q("buddy_posts_public", (r: any): BuddyPost => ({
+    id: String(r.id), handle: r.handle, sport: r.sport, area: r.area, days: r.days ?? [], time: r.time, pace: r.pace ?? "",
+    distance: r.distance ?? "", note: r.note ?? "", wantsWoman: r.wants_woman,
+  }), seedBuddies);

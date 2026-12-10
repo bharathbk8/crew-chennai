@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getGroups, getProfiles, getRaceEntries, getRaces, getRoutes, getSessions } from "@/lib/data";
+import { getCheckins, getGroups, getProfiles, getRaceEntries, getRaces, getRoutes, getSessions } from "@/lib/data";
+import { groupActivity } from "@/lib/checkins";
 import { config } from "@/lib/config";
 import { GroupCard } from "@/components/GroupCard";
 import { SessionRow } from "@/components/SessionRow";
@@ -11,7 +12,11 @@ export const revalidate = 900;
 
 export default async function Home() {
   const [groups, profiles, races, entries, routes] = await Promise.all([getGroups(), getProfiles(), getRaces(), getRaceEntries(), getRoutes()]);
-  const sessions = await getSessions(7, groups);
+  const [sessions, checkins] = await Promise.all([getSessions(7, groups), getCheckins()]);
+  const active = groups
+    .map((g) => ({ g, a: groupActivity(checkins, g.slug, 4) }))
+    .sort((x, y) => y.a.last4 - x.a.last4)
+    .slice(0, 5);
   const upcomingRaces = races.filter((r) => daysUntil(r.date) >= 0).slice(0, 4);
   const featured = [...groups].sort((a, b) => Number(b.beginnerFriendly) - Number(a.beginnerFriendly) || b.members - a.members).slice(0, 6);
   const totalMembers = groups.reduce((n, g) => n + g.members, 0);
@@ -32,7 +37,7 @@ export default async function Home() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/sessions" className="btn-primary px-6 py-3 text-base">See this week's sessions</Link>
-            <Link href="/start" className="btn-ghost px-6 py-3 text-base">I'm new to this</Link>
+            <Link href="/beginners" className="btn-ghost px-6 py-3 text-base">I'm new to this</Link>
           </div>
           <div className="mt-10 grid max-w-lg grid-cols-4 gap-4">
             <Stat value={groups.length} label="groups" />
@@ -56,12 +61,46 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Explore tiles */}
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { href: "/beginners", emoji: "🌱", title: "Beginner hub", text: "Couch to 5K, first 100 km, first triathlon" },
+          { href: "/buddies", emoji: "🌙", title: "Night-run buddies", text: "Never run alone before sunrise" },
+          { href: "/coaches", emoji: "🎓", title: "Coaches & physios", text: "Local experts, free listings" },
+          { href: "/places", emoji: "🔧", title: "Shops & pools", text: "Bike service, running stores, pools" },
+        ].map((t) => (
+          <Link key={t.href} href={t.href} className="card flex items-center gap-3 p-4 hover:shadow-md">
+            <span className="text-3xl">{t.emoji}</span>
+            <span><span className="block font-bold">{t.title}</span><span className="block text-sm text-muted">{t.text}</span></span>
+          </Link>
+        ))}
+      </section>
+
       {/* Groups */}
       <section>
         <SectionHeader title="Groups to try" sub="Beginner-friendly first. Filter by sport, area, level and women-only." href="/groups" linkText={`All ${groups.length} groups`} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((g) => <GroupCard key={g.slug} group={g} />)}
         </div>
+      </section>
+
+      {/* Most active */}
+      <section>
+        <SectionHeader title="Most active this month" sub="Groups where members are actually turning up, by check-ins in the last 4 weeks." />
+        <ol className="card divide-y divide-black/5">
+          {active.map(({ g, a }, i) => (
+            <li key={g.slug}>
+              <Link href={`/groups/${g.slug}`} className="flex items-center gap-4 p-3 hover:bg-sand-50">
+                <span className="w-6 text-center text-lg font-extrabold text-muted">{i + 1}</span>
+                <span className="flex-1 font-semibold">{g.name}</span>
+                <span className="hidden h-6 w-32 items-end gap-0.5 sm:flex">
+                  {a.perWeek.map((n, j) => <span key={j} className="flex-1 rounded-sm" style={{ height: `${Math.max(10, (n / Math.max(1, ...a.perWeek)) * 100)}%`, background: g.color }} />)}
+                </span>
+                <span className="w-28 text-right text-sm text-muted">{a.last4} check-ins</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* Races */}

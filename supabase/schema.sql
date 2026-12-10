@@ -333,3 +333,96 @@ language sql stable security definer set search_path = public as $$
                 where (m.from_profile = p.id or m.to_profile = p.id)
                   and (m.from_profile = public.me() or m.to_profile = public.me()))
 $$;
+
+-- ───────────────────────── v2: check-ins, coaches, buddies, race links ─────────────────────────
+alter table public.groups add column if not exists first_time text[];
+alter table public.races add column if not exists official_url text;
+alter table public.races add column if not exists verified_on date;
+alter table public.races add column if not exists registration_open boolean;
+
+-- "I went": check-ins to group sessions that already happened. Counts showing up, not km.
+create table if not exists public.checkins (
+  group_slug text references public.groups(slug) on delete cascade,
+  slot_index int not null,
+  session_date date not null check (session_date <= current_date and session_date >= current_date - 7),
+  profile_id uuid references public.profiles(id) on delete cascade default public.me(),
+  created_at timestamptz not null default now(),
+  primary key (group_slug, slot_index, session_date, profile_id)
+);
+alter table public.checkins enable row level security;
+drop policy if exists "check in" on public.checkins;
+create policy "check in" on public.checkins for insert to authenticated with check (profile_id = public.me());
+drop policy if exists "undo check in" on public.checkins;
+create policy "undo check in" on public.checkins for delete using (profile_id = public.me());
+drop policy if exists "own checkins" on public.checkins;
+create policy "own checkins" on public.checkins for select using (profile_id = public.me());
+
+drop view if exists public.checkins_public;
+create view public.checkins_public as
+select p.handle, c.group_slug, c.session_date
+from public.checkins c
+join public.profiles p on p.id = c.profile_id
+join public.groups g on g.slug = c.group_slug
+where not p.hidden and not g.women_only and c.session_date >= current_date - 70;
+
+-- Coaches, physios and other experts. A listing belongs to a profile.
+create table if not exists public.coaches (
+  profile_id uuid primary key references public.profiles(id) on delete cascade default public.me(),
+  role text not null check (role in ('running','swim','triathlon','cycling','physio','nutrition','strength')),
+  headline text not null,
+  specialties text[] not null default '{}',
+  areas text[] not null default '{}',
+  mode text[] not null default '{in person}',
+  price_band text not null default '₹₹' check (price_band in ('free','₹','₹₹','₹₹₹')),
+  free_intro boolean not null default false,
+  languages text[] not null default '{English,Tamil}',
+  credentials text[] not null default '{}',
+  years_experience int,
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.coaches enable row level security;
+drop policy if exists "list myself" on public.coaches;
+create policy "list myself" on public.coaches for insert to authenticated with check (profile_id = public.me() and approved = false);
+drop policy if exists "edit my listing" on public.coaches;
+create policy "edit my listing" on public.coaches for update using (profile_id = public.me() or public.is_moderator());
+drop policy if exists "remove my listing" on public.coaches;
+create policy "remove my listing" on public.coaches for delete using (profile_id = public.me());
+
+drop view if exists public.coaches_public;
+create view public.coaches_public as
+select p.handle, p.name, p.bio, c.role, c.headline, c.specialties, c.areas, c.mode, c.price_band, c.free_intro,
+       c.languages, c.credentials, c.years_experience
+from public.coaches c join public.profiles p on p.id = c.profile_id
+where c.approved and not p.hidden;
+
+-- Buddies for early-morning and late-evening sessions.
+create table if not exists public.buddy_posts (
+  id bigint generated always as identity primary key,
+  profile_id uuid not null references public.profiles(id) on delete cascade default public.me(),
+  sport text not null check (sport in ('run','cycle')),
+  area text not null,
+  days int[] not null,
+  time text not null,
+  pace text default '',
+  distance text default '',
+  note text default '' check (length(note) <= 300),
+  wants_woman boolean not null default false,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.buddy_posts enable row level security;
+drop policy if exists "post buddy" on public.buddy_posts;
+create policy "post buddy" on public.buddy_posts for insert to authenticated with check (profile_id = public.me());
+drop policy if exists "manage own buddy posts" on public.buddy_posts;
+create policy "manage own buddy posts" on public.buddy_posts for update using (profile_id = public.me());
+drop policy if exists "delete own buddy posts" on public.buddy_posts;
+create policy "delete own buddy posts" on public.buddy_posts for delete using (profile_id = public.me());
+
+drop view if exists public.buddy_posts_public;
+create view public.buddy_posts_public as
+select b.id, p.handle, b.sport, b.area, b.days, b.time, b.pace, b.distance, b.note, b.wants_woman
+from public.buddy_posts b join public.profiles p on p.id = b.profile_id
+where b.active and not p.hidden and b.created_at > now() - interval '60 days';
+
+grant select on public.checkins_public, public.coaches_public, public.buddy_posts_public to anon, authenticated;

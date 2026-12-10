@@ -44,25 +44,28 @@ export function useDemoState() {
 
 // What the signed-in person has already joined / RSVP'd / posted.
 // Demo mode reads this browser's storage; live mode asks Supabase once per page load.
-type Mine = { joined: string[]; rsvps: string[]; races: string[] };
+type Mine = { joined: string[]; rsvps: string[]; races: string[]; checkins: string[] };
+const none: Mine = { joined: [], rsvps: [], races: [], checkins: [] };
 let minePromise: Promise<Mine> | null = null;
 function loadMine(): Promise<Mine> {
   const sb = supabase();
-  if (!sb) return Promise.resolve({ joined: [], rsvps: [], races: [] });
+  if (!sb) return Promise.resolve(none);
   minePromise ??= (async () => {
     const { data: u } = await sb.auth.getUser();
-    if (!u.user) return { joined: [], rsvps: [], races: [] };
+    if (!u.user) return none;
     const { data: me } = await sb.from("profiles").select("id").eq("user_id", u.user.id).single();
-    if (!me) return { joined: [], rsvps: [], races: [] };
-    const [g, r, e] = await Promise.all([
+    if (!me) return none;
+    const [g, r, e, c] = await Promise.all([
       sb.from("group_members").select("group_slug").eq("profile_id", me.id),
       sb.from("rsvps").select("group_slug,slot_index,session_date").eq("profile_id", me.id),
       sb.from("race_entries").select("race_slug").eq("profile_id", me.id),
+      sb.from("checkins").select("group_slug,slot_index,session_date").eq("profile_id", me.id),
     ]);
     return {
       joined: (g.data ?? []).map((x) => x.group_slug),
       rsvps: (r.data ?? []).map((x) => `${x.group_slug}~${x.slot_index}~${x.session_date}`),
       races: (e.data ?? []).map((x) => x.race_slug),
+      checkins: (c.data ?? []).map((x) => `${x.group_slug}~${x.slot_index}~${x.session_date}`),
     };
   })();
   return minePromise;
@@ -74,5 +77,5 @@ export function useMine(): Mine {
   useEffect(() => {
     if (supabase()) loadMine().then(setLive);
   }, []);
-  return supabase() ? (live ?? { joined: [], rsvps: [], races: [] }) : demo;
+  return supabase() ? (live ?? none) : demo;
 }

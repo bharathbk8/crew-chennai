@@ -4,6 +4,7 @@ import { getProfiles, getRace, getRaceEntries, getRaces } from "@/lib/data";
 import { SportChip, Stat } from "@/components/ui";
 import { BuddyBoard } from "@/components/filters/BuddyBoard";
 import { RaceGoingButton } from "@/components/actions/RaceGoingButton";
+import { AddToCalendar } from "@/components/actions/AddToCalendar";
 import { daysUntil, prettyDate } from "@/lib/format";
 
 export const revalidate = 900;
@@ -45,7 +46,10 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
             <Stat value={count("room share")} label="want a room share" />
             <Stat value={count("training partner")} label="want a training partner" />
           </div>
-          <RaceGoingButton race={race.slug} raceName={race.name} distances={race.distances} />
+          <div className="flex flex-wrap gap-2">
+            <RaceGoingButton race={race.slug} raceName={race.name} distances={race.distances} />
+            <AddToCalendar title={race.name} date={race.date} location={`${race.location}, ${race.city}`} url={race.officialUrl} />
+          </div>
         </div>
       </section>
 
@@ -66,6 +70,14 @@ export default async function RacePage({ params }: { params: Promise<{ slug: str
           <div className="card p-4 text-sm">
             <h3 className="mb-1 font-bold">Registration</h3>
             <p className="text-muted">{race.registrationNote} Always register on the organiser's official site.</p>
+            {race.officialUrl ? (
+              <a href={race.officialUrl} target="_blank" rel="noreferrer" className="btn-primary mt-3">
+                {race.registrationOpen === false ? "Official site" : "Register on official site"} ↗
+              </a>
+            ) : (
+              <p className="mt-2 text-xs text-muted">Sample event: no official link yet.</p>
+            )}
+            {race.verifiedOn && <p className="mt-2 text-xs text-muted">Date checked on {race.verifiedOn}.</p>}
           </div>
           <div className="card border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
             Sharing a room or a car? Meet at a group session first, keep payments to official bookings, and tell a friend your plans.
