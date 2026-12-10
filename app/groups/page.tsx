@@ -12,7 +12,10 @@ export default async function GroupsPage() {
   return (
     <>
       <PageHeader title="Groups directory" sub="Running, cycling, swimming and triathlon groups across Chennai. All free to browse.">
-        <Link href="/groups/new" className="btn-primary">+ Add your group</Link>
+        <div className="flex gap-2">
+          <Link href="/map" className="btn-ghost">🗺️ Map view</Link>
+          <Link href="/groups/new" className="btn-ghost">+ Add your group</Link>
+        </div>
       </PageHeader>
       <Suspense>
         <GroupDirectory groups={groups} />

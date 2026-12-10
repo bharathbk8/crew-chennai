@@ -71,44 +71,26 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="flex flex-col gap-8">
-          <section>
-            <h2 className="mb-2 text-xl font-bold">About</h2>
-            <p className="leading-relaxed">{group.description}</p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-3">
-              {group.highlights.map((h) => (
-                <li key={h} className="card p-3 text-sm">✨ {h}</li>
-              ))}
-            </ul>
+          <nav aria-label="On this page" className="-mb-2 flex flex-wrap gap-2 text-sm">
+            {[["#sessions","Upcoming"],["#first-time","First time"],["#schedule","Schedule"],["#about","About"],["#organisers","Organisers"]].map(([h,l]) => (
+              <a key={h} href={h} className="flex min-h-10 items-center rounded-full border border-black/10 bg-white px-3.5 font-semibold hover:bg-sand-100">{l}</a>
+            ))}
+          </nav>
+          <section id="sessions" className="scroll-mt-24">
+            <h2 className="mb-3 text-xl font-bold">Upcoming sessions</h2>
+            <div className="flex flex-col gap-3">
+              {sessions.slice(0, 4).map((s) => <SessionRow key={s.id} s={s} showDate={prettyDate(s.date)} />)}
+            </div>
           </section>
 
-          <section className="card border-brand/20 bg-brand/5 p-5">
+          <section id="first-time" className="scroll-mt-24 card border-brand/20 bg-brand/5 p-5">
             <h2 className="mb-3 text-xl font-bold">First time? Here's what to expect</h2>
             <ul className="flex flex-col gap-2 text-sm">
               {firstTimeTips(group, coordinators).map((t) => <li key={t} className="flex gap-2"><span>👉</span><span>{t}</span></li>)}
             </ul>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-bold">Meet your organisers</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {coordinators.map((p) => (
-                <div key={p.handle} className="card flex flex-col gap-2 p-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar name={p.name} size={48} />
-                    <div>
-                      <Link href={`/people/${p.handle}`} className="font-bold hover:text-brand">{p.name}</Link>
-                      <div className="text-xs text-muted">Organiser · member since {prettyDate(p.memberSince, { month: "short", year: "numeric" })}</div>
-                      {p.verified && <Tag tone="green">✓ Verified organiser</Tag>}
-                    </div>
-                  </div>
-                  <p className="text-sm text-muted">{p.bio}</p>
-                  <div className="mt-auto"><SayHiButton handle={p.handle} firstName={p.name.split(" ")[0]} className="btn-ghost" /></div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section>
+          <section id="schedule" className="scroll-mt-24">
             <h2 className="mb-3 text-xl font-bold">Weekly schedule</h2>
             <div className="card divide-y divide-black/5">
               {days.flatMap((d) =>
@@ -134,33 +116,39 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
             </div>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-bold">Next two weeks</h2>
-            <div className="flex flex-col gap-3">
-              {sessions.slice(0, 6).map((s) => <SessionRow key={s.id} s={s} showDate={prettyDate(s.date)} />)}
+          <section id="about" className="scroll-mt-24">
+            <h2 className="mb-2 text-xl font-bold">About</h2>
+            <p className="leading-relaxed">{group.description}</p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+              {group.highlights.map((h) => (
+                <li key={h} className="card p-3 text-sm">✨ {h}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="organisers" className="scroll-mt-24">
+            <h2 className="mb-3 text-xl font-bold">Meet your organisers</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {coordinators.map((p) => (
+                <div key={p.handle} className="card flex flex-col gap-2 p-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar name={p.name} size={48} />
+                    <div>
+                      <Link href={`/people/${p.handle}`} className="font-bold hover:text-brand-dark">{p.name}</Link>
+                      <div className="text-xs text-muted">Organiser · member since {prettyDate(p.memberSince, { month: "short", year: "numeric" })}</div>
+                      {p.verified && <Tag tone="green">✓ Verified organiser</Tag>}
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted">{p.bio}</p>
+                  <div className="mt-auto"><SayHiButton handle={p.handle} firstName={p.name.split(" ")[0]} className="btn-ghost" /></div>
+                </div>
+              ))}
             </div>
           </section>
 
-          {past.length > 0 && (
-            <section>
-              <h2 className="mb-1 text-xl font-bold">Last 7 days: were you there?</h2>
-              <p className="mb-3 text-sm text-muted">Tap "I went" to check in. It keeps your streak going and shows newcomers the group is active.</p>
-              <div className="flex flex-col gap-3">
-                {past.slice(-4).reverse().map((s) => <SessionRow key={s.id} s={s} showDate={prettyDate(s.date)} past checkins={checkinCount(s.id)} />)}
-              </div>
-            </section>
-          )}
-
-          {group.paceGroups && (
-            <section>
-              <h2 className="mb-1 text-xl font-bold">Pace bands</h2>
-              <p className="mb-3 text-sm text-muted">Each band runs or rides together, with a leader. Pick the one where you can still talk.</p>
-              <div className="flex flex-wrap gap-2">
-                {group.paceGroups.map((p) => <span key={p} className="chip border border-black/10 bg-white px-3 py-1 text-sm">{p}</span>)}
-              </div>
-            </section>
-          )}
-
+          <details id="bring" className="card group scroll-mt-24 p-0">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 py-3 text-lg font-bold">What to bring and group rules<span aria-hidden className="text-muted transition group-open:rotate-180">▾</span></summary>
+            <div className="border-t border-black/5 p-5">
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="card p-4">
               <h3 className="mb-2 font-bold">What to bring</h3>
@@ -171,6 +159,36 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
               <ul className="list-inside list-disc text-sm text-muted">{group.rules.map((w) => <li key={w}>{w}</li>)}</ul>
             </div>
           </section>
+            </div>
+          </details>
+          {group.paceGroups && (
+          <details id="pace" className="card group scroll-mt-24 p-0">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 py-3 text-lg font-bold">Pace bands<span aria-hidden className="text-muted transition group-open:rotate-180">▾</span></summary>
+            <div className="border-t border-black/5 p-5">
+            <section>
+              
+              <p className="mb-3 text-sm text-muted">Each band runs or rides together, with a leader. Pick the one where you can still talk.</p>
+              <div className="flex flex-wrap gap-2">
+                {group.paceGroups.map((p) => <span key={p} className="chip border border-black/10 bg-white px-3 py-1 text-sm">{p}</span>)}
+              </div>
+            </section>
+            </div>
+          </details>
+          )}
+          {past.length > 0 && (
+          <details id="checkins" className="card group scroll-mt-24 p-0">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 py-3 text-lg font-bold">Last 7 days: were you there?<span aria-hidden className="text-muted transition group-open:rotate-180">▾</span></summary>
+            <div className="border-t border-black/5 p-5">
+            <section>
+              
+              <p className="mb-3 text-sm text-muted">Tap "I went" to check in. It keeps your streak going and shows newcomers the group is active.</p>
+              <div className="flex flex-col gap-3">
+                {past.slice(-4).reverse().map((s) => <SessionRow key={s.id} s={s} showDate={prettyDate(s.date)} past checkins={checkinCount(s.id)} />)}
+              </div>
+            </section>
+            </div>
+          </details>
+          )}
         </div>
 
         <aside className="flex flex-col gap-6">
@@ -186,7 +204,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
                 <li key={m.name}>
                   <div className="font-semibold">📍 {m.name}</div>
                   <div className="text-muted">{m.landmark}</div>
-                  <a className="text-xs text-brand underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}`}>Open in Google Maps</a>
+                  <a className="text-xs text-brand-dark underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}`}>Open in Google Maps</a>
                 </li>
               ))}
             </ul>

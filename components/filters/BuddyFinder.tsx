@@ -32,14 +32,14 @@ export function BuddyFinder({ posts, profiles }: { posts: BuddyPost[]; profiles:
   return (
     <>
       <div className="card mb-6 flex flex-wrap items-center gap-2 p-3 text-sm">
-        <select className="input w-auto" value={zone} onChange={(e) => setZone(e.target.value)}>
+        <select aria-label="Part of the city" className="input w-auto" value={zone} onChange={(e) => setZone(e.target.value)}>
           <option value="all">All areas</option>
           {zones.map((z) => <option key={z}>{z}</option>)}
         </select>
-        <select className="input w-auto" value={when} onChange={(e) => setWhen(e.target.value as typeof when)}>
+        <select aria-label="Time of day" className="input w-auto" value={when} onChange={(e) => setWhen(e.target.value as typeof when)}>
           <option value="any">Early or late</option><option value="early">🌅 Before sunrise</option><option value="late">🌙 After dark</option>
         </select>
-        <select className="input w-auto" value={sport} onChange={(e) => setSport(e.target.value as typeof sport)}>
+        <select aria-label="Sport" className="input w-auto" value={sport} onChange={(e) => setSport(e.target.value as typeof sport)}>
           <option value="all">Run or ride</option><option value="run">🏃 Run</option><option value="cycle">🚴 Ride</option>
         </select>
         <label className="flex items-center gap-2 px-2"><input type="checkbox" checked={womenPref} onChange={(e) => setWomenPref(e.target.checked)} /> Women looking for women</label>
@@ -54,7 +54,7 @@ export function BuddyFinder({ posts, profiles }: { posts: BuddyPost[]; profiles:
               <div className="flex items-start gap-3">
                 <Avatar name={p.name} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/people/${p.handle}`} className="font-semibold hover:text-brand">{p.name} {p.verified && <span className="text-sea">✓</span>}</Link>
+                  <Link href={`/people/${p.handle}`} className="font-semibold hover:text-brand-dark">{p.name} {p.verified && <span className="text-sea">✓</span>}</Link>
                   <div className="text-xs text-muted">📍 {areaBySlug[b.area]?.name}</div>
                 </div>
                 <LevelChip level={p.level} />
@@ -94,15 +94,15 @@ function PostSlot() {
       <Modal open={open} onClose={() => setOpen(false)} title="Find a buddy for the dark hours">
         <div className="flex flex-col gap-3 text-sm">
           <div className="grid grid-cols-2 gap-2">
-            <select className="input" value={sport} onChange={(e) => setSport(e.target.value as Sport)}><option value="run">🏃 Run</option><option value="cycle">🚴 Ride</option></select>
-            <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>{areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
-            <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-            <input className="input" placeholder="Pace, e.g. 6:30 /km" value={pace} onChange={(e) => setPace(e.target.value)} />
-            <input className="input col-span-2" placeholder="Distance, e.g. 8 km" value={distance} onChange={(e) => setDistance(e.target.value)} />
+            <select aria-label="Sport" className="input" value={sport} onChange={(e) => setSport(e.target.value as Sport)}><option value="run">🏃 Run</option><option value="cycle">🚴 Ride</option></select>
+            <select aria-label="Starting area" className="input" value={area} onChange={(e) => setArea(e.target.value)}>{areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
+            <input aria-label="Start time" className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+            <input aria-label="Pace" className="input" placeholder="Pace, e.g. 6:30 /km" value={pace} onChange={(e) => setPace(e.target.value)} />
+            <input aria-label="Distance" className="input col-span-2" placeholder="Distance, e.g. 8 km" value={distance} onChange={(e) => setDistance(e.target.value)} />
           </div>
           <div className="flex flex-wrap gap-1.5">
             {allDays.map((d) => (
-              <button key={d} type="button" onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])} className={`chip border px-2.5 py-1 ${days.includes(d) ? "bg-ink text-white" : "border-black/10"}`}>{dayLabel[d].slice(0, 3)}</button>
+              <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${days.includes(d) ? "bg-ink text-white" : "border-black/10"}`}>{dayLabel[d].slice(0, 3)}</button>
             ))}
           </div>
           <textarea className="input min-h-16" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Route you like, anything a buddy should know" />

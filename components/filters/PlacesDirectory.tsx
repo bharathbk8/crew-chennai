@@ -12,12 +12,12 @@ export function PlacesDirectory({ places }: { places: Place[] }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap gap-2">
-        <button onClick={() => setCat("all")} className={`chip border px-3 py-1 text-sm ${cat === "all" ? "bg-ink text-white" : "border-black/10"}`}>All {places.length}</button>
+        <button onClick={() => setCat("all")} className={`chip border min-h-10 px-3.5 py-1.5 text-sm text-sm ${cat === "all" ? "bg-ink text-white" : "border-black/10"}`}>All {places.length}</button>
         {cats.map((c) => (
           <button
             key={c}
             onClick={() => setCat(c)}
-            className="chip border px-3 py-1 text-sm"
+            className="chip border min-h-10 px-3.5 py-1.5 text-sm text-sm"
             style={cat === c ? { background: placeColor[c], color: "#fff", borderColor: placeColor[c] } : { borderColor: "#0002" }}
           >
             {placeEmoji[c]} {placeLabel[c]} <span className="opacity-60">{places.filter((p) => p.category === c).length}</span>
@@ -49,7 +49,7 @@ export function PlacesDirectory({ places }: { places: Place[] }) {
               <a href={p.source.url} target="_blank" rel="noreferrer" className="truncate text-muted underline">
                 Source: {p.source.label}{p.stale && " (older listing, call ahead)"}
               </a>
-              <a href={directionsUrl(p.name, p.address)} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-brand">Directions →</a>
+              <a href={directionsUrl(p.name, p.address)} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-brand-dark">Directions →</a>
             </div>
           </article>
         ))}

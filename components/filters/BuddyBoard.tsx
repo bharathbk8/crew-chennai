@@ -31,11 +31,11 @@ export function BuddyBoard({ entries, profiles, distances }: { entries: RaceEntr
             </button>
           ))}
         </div>
-        <button onClick={() => setNeed("all")} className={`chip border px-3 py-1 ${need === "all" ? "bg-brand text-white" : "border-black/10"}`}>Anything</button>
+        <button onClick={() => setNeed("all")} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${need === "all" ? "bg-brand-dark text-white" : "border-black/10"}`}>Anything</button>
         {needs.map((n) => {
           const c = entries.filter((e) => (mode === "looking" ? e.needs : e.offering).includes(n)).length;
           return (
-            <button key={n} onClick={() => setNeed(n)} className={`chip border px-3 py-1 ${need === n ? "bg-brand text-white" : "border-black/10"}`}>
+            <button key={n} onClick={() => setNeed(n)} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${need === n ? "bg-brand-dark text-white" : "border-black/10"}`}>
               {icon[n]} {n} <span className="opacity-60">{c}</span>
             </button>
           );
@@ -55,7 +55,7 @@ export function BuddyBoard({ entries, profiles, distances }: { entries: RaceEntr
               <div className="flex items-start gap-3">
                 <Avatar name={p.name} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/people/${p.handle}`} className="font-semibold hover:text-brand">
+                  <Link href={`/people/${p.handle}`} className="font-semibold hover:text-brand-dark">
                     {p.name} {p.verified && <span className="text-sea">✓</span>}
                   </Link>
                   <div className="text-xs text-muted">{areaBySlug[p.area]?.name} · {e.distance}{e.goal && ` · goal: ${e.goal}`}</div>

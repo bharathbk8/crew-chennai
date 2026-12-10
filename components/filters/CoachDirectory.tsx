@@ -29,17 +29,17 @@ export function CoachDirectory({ coaches }: { coaches: Coach[] }) {
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-2">
-        <button onClick={() => setRole("all")} className={`chip border px-3 py-1 text-sm ${role === "all" ? "bg-ink text-white" : "border-black/10"}`}>Everyone</button>
+        <button onClick={() => setRole("all")} className={`chip border min-h-10 px-3.5 py-1.5 text-sm text-sm ${role === "all" ? "bg-ink text-white" : "border-black/10"}`}>Everyone</button>
         {roles.map((r) => (
-          <button key={r} onClick={() => setRole(r)} className={`chip border px-3 py-1 text-sm ${role === r ? "bg-ink text-white" : "border-black/10"}`}>{roleLabel[r]}</button>
+          <button key={r} onClick={() => setRole(r)} className={`chip border min-h-10 px-3.5 py-1.5 text-sm text-sm ${role === r ? "bg-ink text-white" : "border-black/10"}`}>{roleLabel[r]}</button>
         ))}
       </div>
       <div className="card mb-6 flex flex-wrap items-center gap-2 p-3 text-sm">
-        <select className="input w-auto" value={area} onChange={(e) => setArea(e.target.value)}>
+        <select aria-label="Area" className="input w-auto" value={area} onChange={(e) => setArea(e.target.value)}>
           <option value="all">Any area</option>
           {areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}
         </select>
-        <select className="input w-auto" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
+        <select aria-label="How you meet" className="input w-auto" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
           <option value="any">In person or online</option><option value="in person">In person</option><option value="online">Online</option>
         </select>
         <label className="flex items-center gap-2 px-2"><input type="checkbox" checked={freeIntro} onChange={(e) => setFreeIntro(e.target.checked)} /> Free intro chat</label>
@@ -51,7 +51,7 @@ export function CoachDirectory({ coaches }: { coaches: Coach[] }) {
             <div className="flex items-start gap-3">
               <Avatar name={c.name} size={52} />
               <div className="min-w-0 flex-1">
-                <Link href={`/people/${c.handle}`} className="font-bold hover:text-brand">{c.name}</Link>
+                <Link href={`/people/${c.handle}`} className="font-bold hover:text-brand-dark">{c.name}</Link>
                 <div className="text-sm">{c.headline}</div>
                 <div className="text-xs text-muted">{c.areas.map((a) => areaBySlug[a]?.name).join(", ")} · {c.mode.join(" & ")} · {c.yearsExperience} yrs</div>
               </div>

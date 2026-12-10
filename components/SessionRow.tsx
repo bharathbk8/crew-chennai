@@ -25,7 +25,7 @@ export function SessionRow({ s, showDate, past, checkins = 0 }: { s: Session; sh
           {night && !past && <Tag>🌙 In the dark: wear reflectives</Tag>}
         </div>
         <div className="mt-1 text-sm text-muted">
-          <Link href={`/groups/${s.group.slug}`} className="font-medium text-ink hover:text-brand">{s.group.name}</Link>
+          <Link href={`/groups/${s.group.slug}`} className="font-medium text-ink hover:text-brand-dark">{s.group.name}</Link>
           {" · "}📍 {mp.name}, {areaBySlug[mp.area]?.name}
           {s.slot.distance && <> · {s.slot.distance}</>}
           {s.slot.pace && <> · {s.slot.pace}</>}

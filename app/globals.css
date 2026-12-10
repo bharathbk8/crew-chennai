@@ -5,7 +5,7 @@
   --color-sand-100: #f8efe1;
   --color-sand-200: #efdcc0;
   --color-ink: #1d1b19;
-  --color-muted: #6b625a;
+  --color-muted: #5a524b;
   --color-brand: #e2562b;
   --color-brand-dark: #b8401c;
   --color-sea: #0f6e78;
@@ -16,8 +16,11 @@ html { background: var(--color-sand-50); color: var(--color-ink); }
 body { min-height: 100vh; }
 @utility card { @apply rounded-2xl border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full min-h-11 px-4 py-2 text-sm font-semibold transition disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-brand-dark text-white hover:bg-[#9a3517]; }
 @utility btn-ghost { @apply btn border border-black/10 bg-white hover:bg-sand-100; }
-@utility input { @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-brand; }
+@utility input { @apply w-full rounded-xl border border-black/10 bg-white min-h-11 px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/30; }
 .leaflet-container { font-family: inherit; }
+
+:focus-visible { outline: 3px solid var(--color-sea); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

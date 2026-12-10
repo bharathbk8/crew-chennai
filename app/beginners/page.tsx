@@ -131,7 +131,7 @@ export default async function BeginnersPage() {
         <p className="mb-4 mt-1 text-muted">750 m swim, 20 km bike, 5 km run. About 5–6 hours of training a week.</p>
         <div className="flex flex-col gap-2">
           {tri.map(([w, t, d]) => (
-            <div key={w} className="card grid gap-1 p-4 sm:grid-cols-[90px_180px_1fr]"><div className="font-bold text-brand">Weeks {w}</div><div className="font-semibold">{t}</div><div className="text-sm text-muted">{d}</div></div>
+            <div key={w} className="card grid gap-1 p-4 sm:grid-cols-[90px_180px_1fr]"><div className="font-bold text-brand-dark">Weeks {w}</div><div className="font-semibold">{t}</div><div className="text-sm text-muted">{d}</div></div>
           ))}
         </div>
       </section>
@@ -147,7 +147,7 @@ export default async function BeginnersPage() {
           </ul>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             {gear.map((g) => <span key={g.slug} className="chip bg-black/5 px-3 py-1">🛒 {g.name}</span>)}
-            <Link href="/places" className="chip bg-brand/10 px-3 py-1 text-brand">All shops & pools →</Link>
+            <Link href="/places" className="chip bg-brand/10 px-3 py-1 text-brand-dark">All shops & pools →</Link>
           </div>
         </div>
         <div>
@@ -168,7 +168,7 @@ export default async function BeginnersPage() {
       <section className="card p-6">
         <SectionHeader title="Want a coach? These offer a free intro chat" href="/coaches" />
         <ul className="grid gap-2 sm:grid-cols-2">
-          {freeCoaches.map((c) => <li key={c.handle} className="text-sm"><Link href={`/people/${c.handle}`} className="font-semibold hover:text-brand">{c.name}</Link> · {c.headline}</li>)}
+          {freeCoaches.map((c) => <li key={c.handle} className="text-sm"><Link href={`/people/${c.handle}`} className="font-semibold hover:text-brand-dark">{c.name}</Link> · {c.headline}</li>)}
         </ul>
         <p className="mt-4 text-xs text-muted">These plans are general guidance, not medical advice. If you have a heart condition, are pregnant or are returning from injury, check with a doctor first.</p>
       </section>

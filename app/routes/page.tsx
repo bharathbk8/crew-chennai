@@ -28,7 +28,7 @@ export default async function RoutesPage() {
                 <article key={r.slug} className="card flex flex-col gap-3 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h2 className="font-bold"><Link href={`/routes/${r.slug}`} className="hover:text-brand">{r.name}</Link></h2>
+                      <h2 className="font-bold"><Link href={`/routes/${r.slug}`} className="hover:text-brand-dark">{r.name}</Link></h2>
                       <div className="text-sm text-muted">{areaBySlug[r.area]?.name}</div>
                     </div>
                     <SportChip sport={r.sport} />
@@ -44,7 +44,7 @@ export default async function RoutesPage() {
                     <li>💧 <b className="text-ink">Water:</b> {r.water}</li>
                     <li>🛡️ <b className="text-ink">Safety:</b> {r.safety}</li>
                     <li>📍 <b className="text-ink">Start:</b> {r.start.landmark}{" "}
-                      <a className="text-brand underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${r.start.lat},${r.start.lng}`}>map</a>
+                      <a className="text-brand-dark underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${r.start.lat},${r.start.lng}`}>map</a>
                     </li>
                   </ul>
                 </article>

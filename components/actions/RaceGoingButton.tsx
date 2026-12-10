@@ -42,7 +42,7 @@ export function RaceGoingButton({ race, raceName, distances }: { race: string; r
             <legend className="mb-1">I'm looking for</legend>
             <div className="flex flex-wrap gap-1.5">
               {all.map((n) => (
-                <button key={n} type="button" onClick={() => flip(needs, setNeeds, n)} className={`chip border ${needs.includes(n) ? "border-brand bg-brand text-white" : "border-black/10"}`}>{n}</button>
+                <button key={n} type="button" onClick={() => flip(needs, setNeeds, n)} className={`chip border ${needs.includes(n) ? "border-brand bg-brand-dark text-white" : "border-black/10"}`}>{n}</button>
               ))}
             </div>
           </fieldset>

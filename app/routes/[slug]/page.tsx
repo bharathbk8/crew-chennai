@@ -46,7 +46,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
             <li>🕔 <b>Best time:</b> {r.bestTime}</li>
             <li>💧 <b>Water:</b> {r.water}</li>
             <li>🛡️ <b>Safety:</b> {r.safety}</li>
-            <li>📍 <b>Start:</b> {r.start.landmark} · <a className="text-brand underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${r.start.lat},${r.start.lng}`}>Directions</a></li>
+            <li>📍 <b>Start:</b> {r.start.landmark} · <a className="text-brand-dark underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${r.start.lat},${r.start.lng}`}>Directions</a></li>
           </ul>
         </div>
         <div className="card p-2">

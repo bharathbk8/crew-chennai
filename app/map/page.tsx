@@ -14,7 +14,7 @@ export default async function MapPage() {
     <>
       <PageHeader title="Neighbourhood map" sub="Group meeting points, plus bike shops, running stores, pools and cycling cafés. Tap a pin for details." />
       <GroupMap groups={groups} places={places} height={600} />
-      <p className="mt-2 text-xs text-muted">Filled pins are group meeting points. Ringed pins are shops, pools and cafés (approximate; tap for directions). <Link href="/places" className="text-brand underline">See the full list</Link>.</p>
+      <p className="mt-2 text-xs text-muted">Filled pins are group meeting points. Ringed pins are shops, pools and cafés (approximate; tap for directions). <Link href="/places" className="text-brand-dark underline">See the full list</Link>.</p>
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
         {zones.map((z) => (
           <div key={z}>
@@ -24,7 +24,7 @@ export default async function MapPage() {
                 const n = groups.filter((g) => g.area === a.slug || g.meetingPoints.some((m) => m.area === a.slug)).length;
                 return (
                   <li key={a.slug}>
-                    <Link href={`/groups?area=${a.slug}`} className="flex justify-between hover:text-brand">
+                    <Link href={`/groups?area=${a.slug}`} className="flex justify-between hover:text-brand-dark">
                       <span>{a.name}</span>
                       <span className="text-muted">{n}</span>
                     </Link>

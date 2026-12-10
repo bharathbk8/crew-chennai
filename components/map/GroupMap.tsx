@@ -56,18 +56,19 @@ export function GroupMap({ groups, places = [], height = 520, showFilters = true
             return (
               <button
                 key={s}
+                aria-pressed={on}
                 onClick={() => setActive(on ? active.filter((x) => x !== s) : [...active, s])}
-                className="chip border px-3 py-1 text-sm"
+                className="chip border min-h-10 px-3.5 py-1.5 text-sm"
                 style={on ? { background: sportColor[s], color: "#fff", borderColor: sportColor[s] } : { borderColor: "#0002" }}
               >
                 {sportEmoji[s]} {sportLabel[s]}
               </button>
             );
           })}
-          <label className="chip border border-black/10 px-3 py-1 text-sm"><input type="checkbox" checked={beginner} onChange={(e) => setBeginner(e.target.checked)} /> Beginner-friendly</label>
-          <label className="chip border border-black/10 px-3 py-1 text-sm"><input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} /> Women only</label>
+          <label className="chip min-h-10 cursor-pointer gap-2 border border-black/10 px-3.5 py-1.5 text-sm"><input type="checkbox" checked={beginner} onChange={(e) => setBeginner(e.target.checked)} /> Beginner-friendly</label>
+          <label className="chip min-h-10 cursor-pointer gap-2 border border-black/10 px-3.5 py-1.5 text-sm"><input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} /> Women only</label>
           {places.length > 0 && (
-            <label className="chip border border-black/10 px-3 py-1 text-sm"><input type="checkbox" checked={showPlaces} onChange={(e) => setShowPlaces(e.target.checked)} /> 🔧 Shops &amp; pools</label>
+            <label className="chip min-h-10 cursor-pointer gap-2 border border-black/10 px-3.5 py-1.5 text-sm"><input type="checkbox" checked={showPlaces} onChange={(e) => setShowPlaces(e.target.checked)} /> 🔧 Shops &amp; pools</label>
           )}
           <span className="ml-auto text-xs text-muted">{pins.length} pins</span>
         </div>

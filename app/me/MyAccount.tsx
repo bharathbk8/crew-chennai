@@ -55,7 +55,7 @@ export function MyAccount() {
             <h3 className="mb-2 font-semibold">Messages you sent</h3>
             {demoState.messages.slice().reverse().map((m) => (
               <div key={m.at} className="border-t border-black/5 py-2 text-sm">
-                To <Link className="font-semibold text-brand" href={`/people/${m.to}`}>{m.to}</Link>: {m.text}
+                To <Link className="font-semibold text-brand-dark" href={`/people/${m.to}`}>{m.to}</Link>: {m.text}
               </div>
             ))}
           </div>
@@ -83,7 +83,7 @@ export function MyAccount() {
       <section className="card flex flex-col gap-3 p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Your profile</h2>
-          <Link href={`/people/${me.handle}`} className="text-sm text-brand">View public profile →</Link>
+          <Link href={`/people/${me.handle}`} className="text-sm text-brand-dark">View public profile →</Link>
         </div>
         <label className="text-sm">Name<input className="input mt-1" value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} /></label>
         <label className="text-sm">Area
@@ -95,7 +95,7 @@ export function MyAccount() {
         <div className="text-sm">Sports
           <div className="mt-1 flex flex-wrap gap-1.5">
             {(["run", "cycle", "swim", "tri"] as Sport[]).map((s) => (
-              <button key={s} type="button" onClick={() => setMe({ ...me, sports: me.sports.includes(s) ? me.sports.filter((x) => x !== s) : [...me.sports, s] })} className={`chip border px-3 py-1 ${me.sports.includes(s) ? "bg-ink text-white" : "border-black/10"}`}>
+              <button key={s} type="button" onClick={() => setMe({ ...me, sports: me.sports.includes(s) ? me.sports.filter((x) => x !== s) : [...me.sports, s] })} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${me.sports.includes(s) ? "bg-ink text-white" : "border-black/10"}`}>
                 {sportEmoji[s]} {sportLabel[s]}
               </button>
             ))}

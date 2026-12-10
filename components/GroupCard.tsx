@@ -11,7 +11,7 @@ export function GroupCard({ group }: { group: Group }) {
       <div className="flex items-start gap-3">
         <GroupMark group={group} />
         <div className="min-w-0">
-          <h3 className="font-bold leading-tight group-hover:text-brand">
+          <h3 className="font-bold leading-tight group-hover:text-brand-dark">
             {group.name} {group.verified && <span title="Verified group" className="text-sea">✓</span>}
           </h3>
           <p className="text-sm text-muted">{areaBySlug[group.area]?.name ?? group.area}</p>

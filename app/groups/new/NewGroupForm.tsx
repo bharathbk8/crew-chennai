@@ -67,7 +67,7 @@ export function NewGroupForm() {
         <legend className="mb-1 text-sm font-medium">Sports</legend>
         <div className="flex flex-wrap gap-2">
           {(["run", "cycle", "swim", "tri"] as Sport[]).map((s) => (
-            <button type="button" key={s} onClick={() => setSports(sports.includes(s) ? sports.filter((x) => x !== s) : [...sports, s])} className={`chip border px-3 py-1 ${sports.includes(s) ? "bg-ink text-white" : "border-black/10"}`}>
+            <button type="button" key={s} onClick={() => setSports(sports.includes(s) ? sports.filter((x) => x !== s) : [...sports, s])} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${sports.includes(s) ? "bg-ink text-white" : "border-black/10"}`}>
               {sportEmoji[s]} {sportLabel[s]}
             </button>
           ))}

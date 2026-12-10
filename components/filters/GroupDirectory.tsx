@@ -45,9 +45,9 @@ export function GroupDirectory({ groups }: { groups: Group[] }) {
         <div>
           <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Sport</div>
           <div className="flex flex-wrap gap-1.5">
-            <button className={`chip border px-3 py-1 ${sport === "all" ? "bg-ink text-white" : "border-black/10"}`} onClick={() => setSport("all")}>All</button>
+            <button aria-pressed={sport === "all"} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${sport === "all" ? "bg-ink text-white" : "border-black/10"}`} onClick={() => setSport("all")}>All</button>
             {sports.map((s) => (
-              <button key={s} className={`chip border px-3 py-1 ${sport === s ? "bg-ink text-white" : "border-black/10"}`} onClick={() => setSport(s)}>
+              <button key={s} aria-pressed={sport === s} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${sport === s ? "bg-ink text-white" : "border-black/10"}`} onClick={() => setSport(s)}>
                 {sportEmoji[s]} {sportLabel[s]}
               </button>
             ))}
@@ -68,7 +68,7 @@ export function GroupDirectory({ groups }: { groups: Group[] }) {
           <label className="flex gap-2"><input type="checkbox" checked={weekend} onChange={(e) => setWeekend(e.target.checked)} /> Meets on weekends</label>
           <label className="flex gap-2"><input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} /> Completely free</label>
         </div>
-        <button className="text-left text-xs text-brand underline" onClick={reset}>Clear filters</button>
+        <button className="text-left text-xs text-brand-dark underline" onClick={reset}>Clear filters</button>
       </aside>
       <div>
         <div className="mb-3 flex items-center justify-between text-sm">
@@ -85,7 +85,7 @@ export function GroupDirectory({ groups }: { groups: Group[] }) {
           </div>
         ) : (
           <div className="card p-10 text-center text-muted">
-            No groups match. <button className="text-brand underline" onClick={reset}>Clear filters</button> or <Link className="text-brand underline" href="/groups/new">start one</Link>.
+            No groups match. <button className="text-brand-dark underline" onClick={reset}>Clear filters</button> or <Link className="text-brand-dark underline" href="/groups/new">start one</Link>.
           </div>
         )}
       </div>

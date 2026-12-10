@@ -66,7 +66,7 @@ export function SectionHeader({ title, href, linkText = "See all", sub }: { titl
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
       {href && (
-        <Link href={href} className="shrink-0 text-sm font-semibold text-brand hover:underline">
+        <Link href={href} className="shrink-0 text-sm font-semibold text-brand-dark hover:underline">
           {linkText} →
         </Link>
       )}

@@ -38,18 +38,18 @@ export function RaceCalendar({ races }: { races: RaceSummary[] }) {
       <div className="card mb-6 flex flex-wrap items-center gap-2 p-3">
         <div className="flex rounded-full border border-black/10 bg-white p-0.5 text-sm">
           {(["list", "month"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} className={`rounded-full px-3 py-1 ${view === v ? "bg-ink text-white" : ""}`}>
+            <button key={v} aria-pressed={view === v} onClick={() => setView(v)} className={`min-h-10 rounded-full px-4 py-1.5 ${view === v ? "bg-ink text-white" : ""}`}>
               {v === "list" ? "☰ List" : "📅 Calendar"}
             </button>
           ))}
         </div>
-        <button onClick={() => setSport("all")} className={`chip border px-3 py-1 ${sport === "all" ? "bg-brand text-white" : "border-black/10"}`}>All sports</button>
+        <button aria-pressed={sport === "all"} onClick={() => setSport("all")} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${sport === "all" ? "bg-brand-dark text-white" : "border-black/10"}`}>All sports</button>
         {sports.map((s) => (
-          <button key={s} onClick={() => setSport(s)} className={`chip border px-3 py-1 ${sport === s ? "bg-brand text-white" : "border-black/10"}`}>
+          <button key={s} aria-pressed={sport === s} onClick={() => setSport(s)} className={`chip border min-h-10 px-3.5 py-1.5 text-sm ${sport === s ? "bg-brand-dark text-white" : "border-black/10"}`}>
             {sportEmoji[s]} {sportLabel[s]}
           </button>
         ))}
-        <select className="input ml-auto w-auto" value={where} onChange={(e) => setWhere(e.target.value as typeof where)}>
+        <select aria-label="Where" className="input ml-auto w-auto" value={where} onChange={(e) => setWhere(e.target.value as typeof where)}>
           <option value="all">Chennai and away</option>
           <option value="chennai">In Chennai</option>
           <option value="away">Travel races</option>
