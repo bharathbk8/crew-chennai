@@ -10,7 +10,8 @@ import type { RaceNeed } from "./types";
 type Result = { ok: true; demo?: boolean } | { ok: false; error: string; needsLogin?: boolean };
 
 const LS = "crew-demo-v1";
-type DemoState = { joined: string[]; rsvps: string[]; races: string[]; checkins: string[]; buddyPosts: number; messages: { to: string; text: string; at: string }[]; reports: number };
+export type ProfileDraft = { handle: string; name: string; area: string; sports: string[]; level: string; bio: string; lookingFor: string[]; pbs: { event: string; time: string }[] };
+type DemoState = { profile?: ProfileDraft; joined: string[]; rsvps: string[]; races: string[]; checkins: string[]; buddyPosts: number; messages: { to: string; text: string; at: string }[]; reports: number };
 const empty: DemoState = { joined: [], rsvps: [], races: [], checkins: [], buddyPosts: 0, messages: [], reports: 0 };
 export function demoState(): DemoState {
   if (typeof window === "undefined") return empty;
@@ -148,4 +149,20 @@ export async function postBuddy(post: { sport: string; area: string; days: numbe
   if (!uid) return needLogin;
   const res = await sb.from("buddy_posts").insert(post);
   return res.error ? { ok: false, error: res.error.message } : { ok: true };
+}
+
+/** Save the signed-in person's own profile (or this browser's demo profile). */
+export async function saveProfile(d: ProfileDraft, profileId?: string): Promise<Result> {
+  const sb = supabase();
+  if (!sb) {
+    saveDemo({ ...demoState(), profile: d });
+    return { ok: true, demo: true };
+  }
+  if (!profileId) return { ok: false, error: "Sign in first", needsLogin: true };
+  const { error } = await sb.from("profiles").update({
+    handle: d.handle, name: d.name, area: d.area || null, sports: d.sports, level: d.level,
+    bio: d.bio, looking_for: d.lookingFor, pbs: d.pbs,
+  }).eq("id", profileId);
+  if (error) return { ok: false, error: error.code === "23505" ? "That username is taken. Try another." : error.message };
+  return { ok: true };
 }
